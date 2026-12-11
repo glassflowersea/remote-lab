@@ -1,9 +1,10 @@
-# remote-lab — 从 shell 建目录到 `git init` 到 SSH 远端到 CI
+# remote-lab — 从 shell 起步，走通 git 与 CI
 
-> 位置：`D:\projects\tools\git-practice\sandbox\remote-lab\`
-> 用途：在一个空目录里，先用 shell 把目录建出来，再从零建仓、连 GitHub（SSH）、推到远端、跑通一条 CI。
-> 这个目录被 `git-practice\.gitignore` 的 `sandbox/*` 规则忽略，**不会进任何真实仓**，可以随便做实验。
-> 卡点记进 `D:\projects\tools\git-practice\LEARNING-LOG.md`（四问格式：现象 / 我试了什么 / 最后怎么过的 / 下次怎么更快）。
+练手用的最小仓库：用 PowerShell 建目录、`git init`、提交、接 GitHub 远端、推送，最后跑通一条 GitHub Actions 流水线。
+
+它同时是一个 CI/CD 的最小示例：`test` job 跑 pytest，`deploy` job 只在测试通过后把 `site/` 发布到 GitHub Pages。
+
+首页：https://glassflowersea.github.io/remote-lab/
 
 ---
 
@@ -39,7 +40,7 @@ $PWD.Path
 | `Get-Location` | 打印当前目录，别名 `pwd`、`gl` |
 | `$PWD` | 同名对象，`.Path` 取字符串形式。在拼路径时比字符串拼接可靠 |
 
-期望输出 `D:\projects\tools\git-practice\sandbox` 或类似。**先知道自己在哪，再谈建东西**——这是 shell 里最容易出错的地方，也是后面 git 命令“作用到哪个仓”的决定因素。
+期望输出你当前的父级目录——那是它找到的父仓根。**先知道自己在哪，再谈建东西**——这是 shell 里最容易出错的地方，也是后面 git 命令“作用到哪个仓”的决定因素。
 
 ### 0.2 建目录
 
@@ -91,7 +92,7 @@ Get-ChildItem -Force
 ```powershell
 cd ..            # 上一级
 cd \             # 当前盘的根，即 D:\
-cd D:\projects   # 绝对路径；跨盘时不需要先切盘符
+cd D:\somewhere   # 绝对路径；跨盘时不需要先切盘符
 ```
 
 在 cmd 里跨盘要 `D:` 再 `cd`，PowerShell 不需要。**这是 `cd` 报“找不到路径”时最常见的原因之一**：你以为跨盘失败，其实是路径拼错。
@@ -209,9 +210,9 @@ ssh -T git@github.com
 
 | 命令 | 期望 |
 |---|---|
-| `Get-Location` | `...\git-practice\sandbox\remote-lab` |
+| `Get-Location` | `...\remote-lab` |
 | `Test-Path .git` | `False`（还没建仓） |
-| `git rev-parse --show-toplevel` | 回 **`D:/projects/tools`** —— 父目录 `tools` 是仓，git 一路向上找到了它 |
+| `git rev-parse --show-toplevel` | 回 **父仓根** —— 父目录本身是个 git 仓，git 一路向上找到了它 |
 | `ssh -T git@github.com` | `Hi glassflowersea! ...` |
 
 最后一条报 `Permission denied` 就先回去把 SSH 修好，否则第 8 步会失败。
@@ -228,8 +229,8 @@ git status
 
 | 命令 | 逐行解释 | 期望输出 |
 |---|---|---|
-| `git init -b main` | 建 `.git`，把初始分支命名 `main` | `Initialized empty Git repository in D:/projects/tools/git-practice/sandbox/remote-lab/.git/` |
-| `git rev-parse --show-toplevel` | 打印仓根 | `D:/projects/tools/git-practice/sandbox/remote-lab` |
+| `git init -b main` | 建 `.git`，把初始分支命名 `main` | `Initialized empty Git repository in <仓根>/.git/` |
+| `git rev-parse --show-toplevel` | 打印仓根 | `<仓根>` |
 | `git status` | 三区状态 | `On branch main` / `No commits yet` |
 
 **为什么必须 `-b main`**：本机没设 `init.defaultBranch`，不指定就建 `master`。GitHub 上的仓默认是 `main`，本地对不上，每次推送都要额外解释。
