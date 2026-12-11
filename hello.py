@@ -1,2 +1,6 @@
-print("hello from remote-lab")
-print(print("the second line"))
+def greet(name: str = "remote-lab") -> str:
+    return f"hello from {name}"
+
+
+if __name__ == "__main__":
+    print(greet())
