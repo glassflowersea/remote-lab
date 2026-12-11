@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>待办清单</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main>
+        <h1>待办清单</h1>
+
+        <form id="new-form">
+            <label class="sr-only" for="new-input">要做什么</label>
+            <input id="new-input" maxlength="60" placeholder="要做什么" autocomplete="off">
+            <button type="submit">添加</button>
+        </form>
+
+        <ul id="list"></ul>
+        <p id="summary">还没有条目</p>
+
+        <button id="clear" type="button" class="ghost">清空全部</button>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
